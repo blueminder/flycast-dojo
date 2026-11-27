@@ -81,7 +81,11 @@ jobs:
           submodules: true
 
       - name: Compile a universal OpenMP (macOS)
-        run: HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 HOMEBREW_DEVELOPER=1 brew reinstall --build-from-source --formula ./shell/apple/libomp.rb
+        run: |
+          brew tap-new --no-git flycast/local
+          mkdir -p "$(brew --repo flycast/local)/Formula"
+          cp shell/apple/libomp.rb "$(brew --repo flycast/local)/Formula/"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 HOMEBREW_DEVELOPER=1 brew reinstall --build-from-source flycast/local/libomp
         if: matrix.config.name == 'apple-darwin'
 
       - name: Compile OpenMP.xcframework (iOS)
