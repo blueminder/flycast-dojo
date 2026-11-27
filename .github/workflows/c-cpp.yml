@@ -99,6 +99,10 @@ jobs:
           restore-keys: ccache-${{ matrix.config.name }}-
         if: runner.os != 'macOS'
 
+      - name: Patch breakpad configure (MinGW)
+        run: sed -i "s/MAKE=mingw32-make/MAKE=mingw32-make --disable-dependency-tracking/" core/deps/breakpad/CMakeLists.txt
+        if: matrix.config.name == 'x86_64-w64-mingw32'
+
       - name: CMake
         run: |
           cmake -B build -DCMAKE_BUILD_TYPE=${{ matrix.config.buildType }} -DCMAKE_INSTALL_PREFIX=artifact ${{ matrix.config.cmakeArgs }} -DSENTRY_UPLOAD_URL=${{ env.SENTRY_UPLOAD_URL }}
