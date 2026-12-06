@@ -120,6 +120,20 @@ void TcpClient::TransmissionLoop()
 		}
 		std::this_thread::sleep_for(std::chrono::milliseconds(1));
 	}
+
+	while (!outgoing_msgs.empty())
+	{
+		last_sent_msg = outgoing_msgs.front();
+		memcpy((void *)to_send, last_sent_msg.data(), last_sent_msg.size());
+		int sendResult = send(sock, (const char *)to_send, last_sent_msg.size(), MSG_NOSIGNAL);
+		if (VALID(sendResult))
+		{
+			outgoing_msgs.pop();
+			memset(to_send, 0, 4096);
+		}
+		else
+			break;
+	}
 }
 
 void TcpClient::TransmissionThread()
@@ -168,7 +182,11 @@ void TcpClient::ReceivingLoop()
 	{
 		int headerBytesReceived = 0;
 		while (headerBytesReceived < HEADER_LEN && !endSession)
+		{
 			headerBytesReceived = recv(sock, buf, HEADER_LEN, MSG_PEEK);
+			if (headerBytesReceived <= 0)
+				return;
+		}
 
 		if (endSession)
 			return;
@@ -184,7 +202,11 @@ void TcpClient::ReceivingLoop()
 
 			int bodyBytesReceived = 0;
 			while (bodyBytesReceived < body_size && !endSession)
+			{
 				bodyBytesReceived = recv(sock, buf, body_size, MSG_PEEK);
+				if (bodyBytesReceived <= 0)
+					return;
+			}
 
 			if (endSession)
 				return;
