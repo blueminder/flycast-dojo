@@ -4234,7 +4234,10 @@ void gui_display_osd()
 				if (dojo.frame_number >= dojo.session_inputs.size() - 5)
 				{
 					settings.input.fastForwardMode = false;
-					dojo.buffering = true;
+					if (dojo.tcp_client.receiver_started)
+						dojo.buffering = true;
+					else
+						gui_state = GuiState::ReplayEnd;
 				}
 			}
 			else
