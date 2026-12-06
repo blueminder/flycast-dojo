@@ -1191,6 +1191,8 @@ void Dojo::Reset()
 		session_inputs.clear();
 		play_match = false;
 	}
+	else if (config::Transmitting)
+		tcp_client.Stop();
 
 	InitScore();
 

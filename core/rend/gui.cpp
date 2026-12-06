@@ -605,7 +605,7 @@ void gui_start_game(const std::string& path)
 		}
 	}
 
-	if (cfgLoadBool("network", "GGPO", false) && cfgLoadBool("dojo", "Transmitting", false)
+	if (cfgLoadBool("dojo", "Transmitting", false)
 		&& !dojo.tcp_client.transmitter_started)
 	{
 		try
